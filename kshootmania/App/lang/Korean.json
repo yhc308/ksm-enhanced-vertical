@@ -188,7 +188,9 @@
     "HeadingKeyboardButton": "키보드・버튼 설정",
     "HeadingHispeedType": "하이스피드 설정",
     "HeadingMouseKeyboard": "마우스・키보드 설정",
-    "HeadingTranslit": "영문 표기 설정"
+    "HeadingTranslit": "영문 표기 설정",
+    "BGBrightnessPercent": "%",
+    "ItemGameplayBGBrightness": "플레이 중 배경 밝기"
   },
   "InputGate": {
     "BulkDownloadConfirm": "입력 가능한 채보가 {0}개 있습니다.\n일괄 다운로드하시겠습니까?"

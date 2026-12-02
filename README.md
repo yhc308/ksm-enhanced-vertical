@@ -1,9 +1,9 @@
-> **KSM 2.2.0 対応版です。KSM 2.1.0向けの旧版（Mod 0.5.4-beta4まで）は [legacy/ksm-2.1.0](https://github.com/yhc308/ksm-enhanced-vertical/tree/legacy/ksm-2.1.0) に保持しています。**
+> **このブランチは KSM 2.3.0 向けの移行・検証版です。** [対応内容と検証範囲](docs/MIGRATION_2.3.0.md)を参照してください。既存の 2.2.0 / 2.1.0 版は変更していません。このブランチに残るインストーラーは 2.2.0 専用であり、2.3.0 の配布には使用できません。
 
 # KSM Enhanced Vertical Mod (Windows x64 専用)
 
-[2.2.0 移行・検証内容](docs/MIGRATION_2.2.0.md) · [原作変更の対応表](docs/MIGRATION_2.2.0_UPSTREAM.md)
-**K-Shoot Mania 2.2.0を縦画面でも楽しめるように拡張する非公式Modです。**
+[2.3.0 移行・検証内容](docs/MIGRATION_2.3.0.md) · [前回の2.2.0移行](docs/MIGRATION_2.2.0.md)
+**K-Shoot Maniaを縦画面でも楽しめるように拡張する非公式Modです。**
 縦画面プレイ、スキンプリセット、画面のカスタマイズ、EXスコア、HARD+APS、判定タイミング設定、一部のASIO機能を提供します。
 
 [独立Modリポジトリ](https://github.com/yhc308/ksm-enhanced-vertical-mod) · [2.2.0版ダウンロード](https://github.com/yhc308/ksm-enhanced-vertical-mod/releases/tag/v0.5.5-Beta5) · [従来の2.1.0版](https://github.com/yhc308/ksm-enhanced-vertical-mod/releases/tag/v0.5.4-beta4) · [開発ガイド](REVIEW.md) · [原作のビルド・貢献案内](docs/UPSTREAM_README.md)

@@ -8,6 +8,17 @@ namespace MusicGame::Camera
 	{
 	}
 
+	void CamPatternSwing::reset()
+	{
+		m_alreadyInvokedEventPulses.clear();
+		m_startPulse = kPastPulse;
+		m_durationRelPulse = kson::RelPulse{ 0 };
+		m_direction = 0;
+		m_scale = 1.0;
+		m_repeat = 1;
+		m_decayOrder = 0;
+	}
+
 	void CamPatternSwing::onLaserSlamJudged(kson::Pulse laserSlamPulse, int32 direction, kson::Pulse currentPulse)
 	{
 		assert(direction == 1 || direction == -1);

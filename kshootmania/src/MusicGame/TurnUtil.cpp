@@ -114,7 +114,7 @@ namespace MusicGame
 			return notes;
 		}
 
-		// カメラエフェクトの左右反転(手動傾き/回転/半回転/ばね/zoom_side)
+		// カメラエフェクトの左右反転
 		void InvertCameraEffects(kson::CameraInfo& camera)
 		{
 			// 手動傾き左右反転
@@ -145,6 +145,27 @@ namespace MusicGame
 				value.v.vf = -value.v.vf;
 			}
 
+			// rotation_deg_highway左右反転
+			for (auto& [pulse, value] : camera.cam.body.rotationDegHighway)
+			{
+				value.v.v = -value.v.v;
+				value.v.vf = -value.v.vf;
+			}
+
+			// rotation_deg_jdgline左右反転
+			for (auto& [pulse, value] : camera.cam.body.rotationDegJdgline)
+			{
+				value.v.v = -value.v.v;
+				value.v.vf = -value.v.vf;
+			}
+
+			// rotation_deg_layer左右反転
+			for (auto& [pulse, value] : camera.cam.body.rotationDegLayer)
+			{
+				value.v.v = -value.v.v;
+				value.v.vf = -value.v.vf;
+			}
+
 			// 回転エフェクト左右反転
 			for (auto& [pulse, spin] : camera.cam.pattern.laser.slamEvent.spin)
 			{
@@ -161,6 +182,15 @@ namespace MusicGame
 			for (auto& [pulse, swing] : camera.cam.pattern.laser.slamEvent.swing)
 			{
 				swing.d = -swing.d;
+			}
+
+			// カスタム視点パターン左右反転
+			for (auto& [name, customEvents] : camera.cam.pattern.laser.slamEvent.custom)
+			{
+				for (auto& [pulse, custom] : customEvents)
+				{
+					custom.d = -custom.d;
+				}
 			}
 		}
 	}

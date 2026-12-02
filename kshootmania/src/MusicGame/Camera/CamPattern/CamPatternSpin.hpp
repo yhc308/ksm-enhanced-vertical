@@ -15,9 +15,13 @@ namespace MusicGame::Camera
 		kson::Pulse m_startPulse = kPastPulse;
 		kson::RelPulse m_durationRelPulse = kson::RelPulse{ 0 };
 		int32 m_direction = 0;
+		int32 m_count = 1;
 
 	public:
 		explicit CamPatternSpin(const kson::ChartData& chartData);
+
+		// 発動状態のみを初期化し、譜面の定義・イベントは保持する
+		void reset();
 
 		void onLaserSlamJudged(kson::Pulse laserSlamPulse, int32 direction, kson::Pulse currentPulse);
 

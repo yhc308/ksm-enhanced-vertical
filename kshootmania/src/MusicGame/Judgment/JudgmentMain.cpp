@@ -5,14 +5,14 @@
 namespace MusicGame::Judgment
 {
 
-	JudgmentMain::JudgmentMain(const kson::ChartData& chartData, const kson::TimingCache& timingCache, const std::array<HashSet<kson::Pulse>, kNumSRandomLanesSZ>& fxChipKeySoundPulses, const PlayOption& playOption, const Optional<CourseContinuation>& courseContinuation, GameMode gameMode)
+	JudgmentMain::JudgmentMain(const kson::ChartData& chartData, const kson::TimingCache& timingCache, const std::array<HashSet<kson::Pulse>, kNumSRandomLanesSZ>& fxChipKeySoundPulses, const PlayOption& playOption, const Optional<CourseContinuation>& courseContinuation, GameMode gameMode, bool invertCamPattern)
 		: m_playOption(playOption), m_previewChipSequence(chartData, timingCache, playOption.skinPreview), m_btLaneJudgments{
 			  ButtonLaneJudgment(playOption.effectiveBtJudgmentPlayMode(), playOption.gaugeType, playOption.fastSlowMode, kButtonBT_A, chartData.note.bt[0], fxChipKeySoundPulses[0], chartData.beat, timingCache, playOption.skinPreview),
 			  ButtonLaneJudgment(playOption.effectiveBtJudgmentPlayMode(), playOption.gaugeType, playOption.fastSlowMode, kButtonBT_B, chartData.note.bt[1], fxChipKeySoundPulses[1], chartData.beat, timingCache, playOption.skinPreview),
 			  ButtonLaneJudgment(playOption.effectiveBtJudgmentPlayMode(), playOption.gaugeType, playOption.fastSlowMode, kButtonBT_C, chartData.note.bt[2], fxChipKeySoundPulses[2], chartData.beat, timingCache, playOption.skinPreview),
 			  ButtonLaneJudgment(playOption.effectiveBtJudgmentPlayMode(), playOption.gaugeType, playOption.fastSlowMode, kButtonBT_D, chartData.note.bt[3], fxChipKeySoundPulses[3], chartData.beat, timingCache, playOption.skinPreview)
 		  },
-		  m_fxLaneJudgments{ ButtonLaneJudgment(playOption.effectiveFxJudgmentPlayMode(), playOption.gaugeType, playOption.fastSlowMode, kButtonFX_L, chartData.note.fx[0], fxChipKeySoundPulses[4], chartData.beat, timingCache, playOption.skinPreview), ButtonLaneJudgment(playOption.effectiveFxJudgmentPlayMode(), playOption.gaugeType, playOption.fastSlowMode, kButtonFX_R, chartData.note.fx[1], fxChipKeySoundPulses[5], chartData.beat, timingCache, playOption.skinPreview) }, m_laserLaneJudgments{ LaserLaneJudgment(playOption.effectiveLaserJudgmentPlayMode(), 0, chartData.note.laser[0], chartData.beat, timingCache), LaserLaneJudgment(playOption.effectiveLaserJudgmentPlayMode(), 1, chartData.note.laser[1], chartData.beat, timingCache) }, m_judgmentHandler(chartData, m_btLaneJudgments, m_fxLaneJudgments, m_laserLaneJudgments, playOption, courseContinuation, gameMode)
+		  m_fxLaneJudgments{ ButtonLaneJudgment(playOption.effectiveFxJudgmentPlayMode(), playOption.gaugeType, playOption.fastSlowMode, kButtonFX_L, chartData.note.fx[0], fxChipKeySoundPulses[4], chartData.beat, timingCache, playOption.skinPreview), ButtonLaneJudgment(playOption.effectiveFxJudgmentPlayMode(), playOption.gaugeType, playOption.fastSlowMode, kButtonFX_R, chartData.note.fx[1], fxChipKeySoundPulses[5], chartData.beat, timingCache, playOption.skinPreview) }, m_laserLaneJudgments{ LaserLaneJudgment(playOption.effectiveLaserJudgmentPlayMode(), 0, chartData.note.laser[0], chartData.beat, timingCache), LaserLaneJudgment(playOption.effectiveLaserJudgmentPlayMode(), 1, chartData.note.laser[1], chartData.beat, timingCache) }, m_judgmentHandler(chartData, m_btLaneJudgments, m_fxLaneJudgments, m_laserLaneJudgments, playOption, courseContinuation, gameMode, invertCamPattern)
 	{
 	}
 
@@ -129,8 +129,8 @@ namespace MusicGame::Judgment
 	{
 		m_judgmentHandler.addTimingAdjustOffset(offsetSec);
 	}
-	JudgmentMain::JudgmentMain(const kson::ChartData& chartData, const kson::TimingCache& timingCache, const PlayOption& playOption, const Optional<CourseContinuation>& courseContinuation, GameMode gameMode)
-		: JudgmentMain(chartData, timingCache, MakeFXChipKeySoundPulses(chartData.audio.keySound.fx.chipEvent, nullptr), playOption, courseContinuation, gameMode)
+	JudgmentMain::JudgmentMain(const kson::ChartData& chartData, const kson::TimingCache& timingCache, const PlayOption& playOption, const Optional<CourseContinuation>& courseContinuation, GameMode gameMode, bool invertCamPattern)
+		: JudgmentMain(chartData, timingCache, MakeFXChipKeySoundPulses(chartData.audio.keySound.fx.chipEvent, nullptr), playOption, courseContinuation, gameMode, invertCamPattern)
 	{
 	}
 

@@ -2,8 +2,8 @@
 #include "Graphics/GameRenderContext.hpp"
 #include "GraphicsMain.hpp"
 #include "Vertical/VerticalLaneGeometry.hpp"
-#include "GraphicsMain.hpp"
 #include "GraphicsDefines.hpp"
+#include "Movie/MovieUtils.hpp"
 #include "Diagnostics/TimingHudCapture.hpp"
 #include "Diagnostics/PlayJudgeIndicatorFixture.hpp"
 #include "Graphics/ImageUtils.hpp"
@@ -69,6 +69,7 @@ namespace MusicGame::Graphics
 									 Max(Abs(projectedCenter.y), Abs(GameRender::Height() - projectedCenter.y)) / Max(halfHeight, 1.0));
 			return camera.billboard(center, size * static_cast<float>(Max(1.0, cover * 1.2)));
 		}
+		constexpr Float2 kBGDimmerBillboardSize = kBGBillboardSize * 2.0f;
 
 		constexpr FilePathView kDefaultLayerFilePath = U"imgs/bg/arrow.gif";
 
@@ -299,6 +300,7 @@ namespace MusicGame::Graphics
 			return canvas;
 		}
 
+
 		constexpr double kPreStartOffsetSec = 3.4;
 		constexpr double kPreStartOffsetWithMovieSec = 4.4;
 	}
@@ -318,7 +320,8 @@ namespace MusicGame::Graphics
 	Mat4x4 GraphicsMain::layerTransform(const ViewStatus& view) const
 	{
 		const double angle = (m_layerTilt ? view.tiltRadiansForBgLayer * .8 : 0) +
-							 (m_layerSpin ? Math::ToRadians(view.camStatus.rotationDegLayer) : 0);
+							 (m_layerSpin ? Math::ToRadians(view.camStatus.spinDegForLayer) : 0) +
+							 Math::ToRadians(view.camStatus.rotationDegLayer);
 		return m_layerTransform * TiltTransformMatrix(angle, m_vertical ? VerticalBackdropPivot(m_camera, kLayerBillboardPosition) : kLayerBillboardPosition);
 	}
 
@@ -368,23 +371,83 @@ namespace MusicGame::Graphics
 		}
 	}
 
+	void GraphicsMain::drawFullScreenMovie(const ViewStatus& viewStatus) const
+	{
+		const ScopedRenderStates3D samplerState(SamplerState::ClampLinear);
+		const ScopedRenderStates3D renderState(m_movieInfo.blendMode == kson::KshMovieBlendMode::kAdditive ? BlendState::Additive : BlendState::NonPremultiplied, DepthStencilState::Default2D);
+
+		double movieTiltRadians = 0.0;
+		if (m_movieInfo.rotation.tilt)
+		{
+			movieTiltRadians += viewStatus.tiltRadiansForBgLayer * 0.8;
+		}
+		if (m_movieInfo.rotation.spin)
+		{
+			movieTiltRadians += Math::ToRadians(viewStatus.camStatus.spinDegForLayer);
+		}
+
+		// 回転の中心はレイヤーアニメーションと同じ位置
+		const Mat4x4 transform = m_fullScreenMovieTransform * TiltTransformMatrix(movieTiltRadians, m_vertical ? VerticalBackdropPivot(m_camera, kLayerBillboardPosition) : kLayerBillboardPosition);
+		const double opacity = Clamp(m_movieInfo.opacity, 0.0, 1.0);
+		if (m_fullScreenMovie.hasFrame())
+		{
+			m_bgBillboardMesh.draw(transform, m_fullScreenMovie.texture(), ColorF{ 1.0, opacity });
+		}
+		else
+		{
+			// 再生していない間は黒色
+			m_bgBillboardMesh.draw(transform, ColorF{ 0.0, opacity });
+		}
+	}
+
+	void GraphicsMain::drawBGDimmer() const
+	{
+		// 背景の明るさ適用
+		const ScopedRenderStates3D renderState(BlendState::NonPremultiplied, DepthStencilState::Default2D);
+		m_bgBillboardMesh.draw(m_bgDimmerTransform, ColorF{ 0.0, 1.0 - m_playOption.bgBrightness });
+	}
+
 	GraphicsMain::GraphicsMain(const kson::ChartData& chartData, const kson::TimingCache& timingCache, const std::array<HashSet<kson::Pulse>, kNumSRandomLanesSZ>& fxChipKeySoundPulses, FilePathView parentPath, const PlayOption& playOption)
 		: m_camera(GameRender::VerticalEnabled()
-					   ? Vertical::MakeCamera(GameRender::Size(), Vertical::ModConfig::Load().layout)
-					   : BasicCamera3D{ GameRender::Size(), kCameraVerticalFOV, kCameraPosition, kCameraLookAt }),
-		  m_bgBillboardMesh(MeshData::Billboard()), m_verticalLayerMesh(VerticalBackdropMesh(true, Size{ 720, 640 }, &m_camera)), m_vertical(GameRender::VerticalEnabled()), m_depthEnabled(Vertical::EffectiveDepthConfig().backgroundDepthEnabled && !ModDiagnostics::Arguments().contains(U"--vertical-preview-warp-off")), m_backgroundOnly(ModDiagnostics::Arguments().contains(U"--vertical-preview-background-only")), m_warpDebug(ModDiagnostics::Arguments().contains(U"--vertical-preview-warp-mesh")), m_uvTexture([]()
-																																																																																																																															  {
-																																																																																																																																  if (!ModDiagnostics::Arguments().contains(U"--vertical-preview-warp-uv"))
-																																																																																																																																	  return Texture{};
-																																																																																																																																  Image image{ 600, 480, Color{ 12, 22, 32 } };
-																																																																																																																																  for (int y = 0; y < 480; ++y)
-																																																																																																																																	  for (int x = 0; x < 600; ++x)
-																																																																																																																																	  {
-																																																																																																																																		  image[y][x] = (x % 25 == 0 || y % 30 == 0) ? Color{ 40, 220, 240 } : ((x / 25 + y / 30) % 2 ? Color{ 20, 45, 55 } : Color{ 50, 73, 78 });
-																																																																																																																																	  }
-																																																																																																																																  return Texture{ image };
-																																																																																																																															  }()),
-		  m_tunnelWarp(VerticalBackdropMesh(true, Size{ 720, 640 }, &m_camera), m_vertical && m_depthEnabled), m_bgTextures(LoadBGTextures(chartData, parentPath)), m_verticalBGMeshes{ Mesh{ VerticalBackdropMesh(false, m_bgTextures[0].size()) }, Mesh{ VerticalBackdropMesh(false, m_bgTextures[1].size()) } }, m_bgTransform(GameRender::VerticalEnabled() ? VerticalBackdrop(m_camera, kBGBillboardPosition) : BackgroundBillboard(m_camera, kBGBillboardPosition, kBGBillboardSize)), m_layerFrameTextures(LoadLayerFrameTextures(LayerFilePath(chartData, parentPath))), m_layerTransform(GameRender::VerticalEnabled() ? VerticalBackdrop(m_camera, kLayerBillboardPosition) : m_camera.billboard(kLayerBillboardPosition, kLayerBillboardSize)), m_highway3DGraphics(chartData, fxChipKeySoundPulses), m_jdgoverlay3DGraphics(m_camera), m_hudCanvas(LoadHUDCanvas()), m_gaugePanel(ToGaugeCalcType(playOption.gaugeType, playOption.gameMode)), m_laserApproachIndicator(chartData), m_moviePanel(MovieFilePath(chartData, parentPath), chartData.bg.legacy.movie.offset / 1000.0 / playOption.nonZeroPlaybackSpeed(), playOption.playbackSpeed, playOption.movieEnabled), m_playOption(playOption), m_layerTilt(chartData.bg.legacy.layer.rotation.tilt && !ModDiagnostics::Arguments().contains(U"--vertical-preview-layer-static")), m_layerSpin(chartData.bg.legacy.layer.rotation.spin && !ModDiagnostics::Arguments().contains(U"--vertical-preview-layer-static")), m_layerFrameOriginTimeSec(-TimeSecBeforeStart(m_moviePanel.isEnabled()).count()), m_layerFrameOriginPulse(static_cast<kson::Pulse>(kson::SecToPulseDouble(m_layerFrameOriginTimeSec, chartData.beat, timingCache)))
+			? Vertical::MakeCamera(GameRender::Size(), Vertical::ModConfig::Load().layout)
+			: BasicCamera3D{ GameRender::Size(), kCameraVerticalFOV, kCameraPosition, kCameraLookAt })
+		, m_bgBillboardMesh(MeshData::Billboard())
+		, m_verticalLayerMesh(VerticalBackdropMesh(true, Size{ 720, 640 }, &m_camera))
+		, m_vertical(GameRender::VerticalEnabled())
+		, m_depthEnabled(Vertical::EffectiveDepthConfig().backgroundDepthEnabled && !ModDiagnostics::Arguments().contains(U"--vertical-preview-warp-off"))
+		, m_backgroundOnly(ModDiagnostics::Arguments().contains(U"--vertical-preview-background-only"))
+		, m_warpDebug(ModDiagnostics::Arguments().contains(U"--vertical-preview-warp-mesh"))
+		, m_uvTexture([]()
+			{
+				if (!ModDiagnostics::Arguments().contains(U"--vertical-preview-warp-uv"))
+					return Texture{};
+				Image image{ 600, 480, Color{ 12, 22, 32 } };
+				for (int y = 0; y < 480; ++y)
+					for (int x = 0; x < 600; ++x)
+						image[y][x] = (x % 25 == 0 || y % 30 == 0) ? Color{ 40, 220, 240 } : ((x / 25 + y / 30) % 2 ? Color{ 20, 45, 55 } : Color{ 50, 73, 78 });
+				return Texture{ image };
+			}())
+		, m_tunnelWarp(VerticalBackdropMesh(true, Size{ 720, 640 }, &m_camera), m_vertical && m_depthEnabled)
+		, m_bgTextures(LoadBGTextures(chartData, parentPath))
+		, m_verticalBGMeshes{ Mesh{ VerticalBackdropMesh(false, m_bgTextures[0].size()) }, Mesh{ VerticalBackdropMesh(false, m_bgTextures[1].size()) } }
+		, m_bgTransform(m_vertical ? VerticalBackdrop(m_camera, kBGBillboardPosition) : BackgroundBillboard(m_camera, kBGBillboardPosition, kBGBillboardSize))
+		, m_layerFrameTextures(LoadLayerFrameTextures(LayerFilePath(chartData, parentPath)))
+		, m_layerTransform(m_vertical ? VerticalBackdrop(m_camera, kLayerBillboardPosition) : m_camera.billboard(kLayerBillboardPosition, kLayerBillboardSize))
+		, m_bgDimmerTransform(m_vertical ? VerticalBackdrop(m_camera, kLayerBillboardPosition) : m_camera.billboard(kLayerBillboardPosition, kBGDimmerBillboardSize))
+		, m_highway3DGraphics(chartData, fxChipKeySoundPulses)
+		, m_jdgoverlay3DGraphics(m_camera)
+		, m_hudCanvas(LoadHUDCanvas())
+		, m_gaugePanel(ToGaugeCalcType(playOption.gaugeType, playOption.gameMode))
+		, m_laserApproachIndicator(chartData)
+		, m_moviePanel(MovieFilePath(chartData, parentPath), chartData.bg.legacy.movie.offset / 1000.0 / playOption.nonZeroPlaybackSpeed(), playOption.playbackSpeed, chartData.bg.legacy.movie.loop, playOption.movieEnabled && chartData.bg.legacy.movie.placement == kson::KshMoviePlacement::kPanel)
+		, m_fullScreenMovie(MovieFilePath(chartData, parentPath), chartData.bg.legacy.movie.offset / 1000.0 / playOption.nonZeroPlaybackSpeed(), playOption.nonZeroPlaybackSpeed(), chartData.bg.legacy.movie.loop, playOption.movieEnabled && playOption.showBG && chartData.bg.legacy.movie.placement != kson::KshMoviePlacement::kPanel)
+		, m_fullScreenMovieTransform(MovieUtils::FullScreenTransform(m_camera, chartData.bg.legacy.movie, m_fullScreenMovie.size(), kLayerBillboardPosition))
+		, m_movieInfo(chartData.bg.legacy.movie)
+		, m_playOption(playOption)
+		, m_layerTilt(chartData.bg.legacy.layer.rotation.tilt && !ModDiagnostics::Arguments().contains(U"--vertical-preview-layer-static"))
+		, m_layerSpin(chartData.bg.legacy.layer.rotation.spin && !ModDiagnostics::Arguments().contains(U"--vertical-preview-layer-static"))
+		, m_layerFrameOriginTimeSec(-TimeSecBeforeStart(hasMovie()).count())
+		, m_layerFrameOriginPulse(static_cast<kson::Pulse>(kson::SecToPulseDouble(m_layerFrameOriginTimeSec, chartData.beat, timingCache)))
 	{
 		const String layerName = Unicode::FromUTF8(chartData.bg.legacy.layer.filename);
 		const FilePath logicalLayer = FileSystem::Extension(layerName).isEmpty() ? U"imgs/bg/{}.gif"_fmt(layerName) : FileSystem::PathAppend(parentPath, layerName);
@@ -465,6 +528,7 @@ namespace MusicGame::Graphics
 	void GraphicsMain::prepareMovie(double globalOffsetSec)
 	{
 		m_moviePanel.prepare(globalOffsetSec);
+		m_fullScreenMovie.prepare(globalOffsetSec);
 	}
 
 	void GraphicsMain::update(const GameStatus& gameStatus, const ViewStatus& viewStatus, const kson::TimingCache& timingCache)
@@ -511,6 +575,7 @@ namespace MusicGame::Graphics
 		else if (!m_playOption.judgeSetting)
 			m_playJudgeIndicator.update(viewStatus, m_playOption.liveTimingHud().judgeColor);
 		m_moviePanel.update(gameStatus.currentTimeSec, gameStatus.isPaused);
+		m_fullScreenMovie.update(gameStatus.currentTimeSec, gameStatus.isPaused);
 		m_timingOverlay.update(m_playOption.liveFastSlowMode(), m_playOption.liveTimingHud(), viewStatus.timingFeedback,
 							   gameStatus.currentTimeSec, !gameStatus.isPaused && !gameStatus.playFinishStatus.has_value());
 		if (TimingHudCapture::Enabled() && !TimingHudCapture::IsMenu())
@@ -577,9 +642,22 @@ namespace MusicGame::Graphics
 		{
 			drawBG(viewStatus);
 		}
+		const bool fullScreenMovieEnabled = m_fullScreenMovie.isEnabled();
+		if (fullScreenMovieEnabled && m_movieInfo.placement == kson::KshMoviePlacement::kBehindLayer)
+		{
+			drawFullScreenMovie(viewStatus);
+		}
 		if (m_playOption.showLayer)
 		{
 			drawLayer(chartData, gameStatus, viewStatus);
+		}
+		if (fullScreenMovieEnabled && m_movieInfo.placement == kson::KshMoviePlacement::kInFrontOfLayer)
+		{
+			drawFullScreenMovie(viewStatus);
+		}
+		if (m_playOption.showBG && m_playOption.bgBrightness < 1.0)
+		{
+			drawBGDimmer();
 		}
 		if (m_backgroundOnly)
 		{
@@ -604,7 +682,7 @@ namespace MusicGame::Graphics
 			return;
 		}
 		{
-			const double preStartOffset = m_moviePanel.isEnabled() ? kPreStartOffsetWithMovieSec : kPreStartOffsetSec;
+			const double preStartOffset = hasMovie() ? kPreStartOffsetWithMovieSec : kPreStartOffsetSec;
 			const double totalDurationSec = bgmDuration.count() + preStartOffset;
 			const double progress = Clamp((gameStatus.currentTimeSec + preStartOffset) / totalDurationSec, 0.0, 1.0);
 
@@ -638,7 +716,7 @@ namespace MusicGame::Graphics
 				m_achievementPanel.draw(gameStatus);
 			}
 			const double progress = Clamp(gameStatus.currentTimeSec / (bgmDuration.count() +
-																	   (m_moviePanel.isEnabled() ? kPreStartOffsetWithMovieSec : kPreStartOffsetSec)),
+																	   (hasMovie() ? kPreStartOffsetWithMovieSec : kPreStartOffsetSec)),
 										  0.0, 1.0);
 			const auto progressRect = Vertical::HUDRect(U"Progress");
 			const ScopedRenderStates2D sampler{ SamplerState::ClampLinear };
@@ -680,7 +758,7 @@ namespace MusicGame::Graphics
 
 	bool GraphicsMain::hasMovie() const
 	{
-		return m_moviePanel.isEnabled();
+		return m_moviePanel.isEnabled() || m_fullScreenMovie.isEnabled();
 	}
 
 	void GraphicsMain::seekMoviePosSec(SecondsF posSec)

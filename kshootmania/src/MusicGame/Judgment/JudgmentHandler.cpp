@@ -99,14 +99,14 @@ namespace MusicGame::Judgment
 		}
 	}
 
-	JudgmentHandler::JudgmentHandler(const kson::ChartData& chartData, const BTLaneJudgments& btLaneJudgments, const FXLaneJudgments& fxLaneJudgments, const LaserLaneJudgments& laserLaneJudgments, const PlayOption& playOption, const Optional<CourseContinuation>& courseContinuation, GameMode gameMode)
+	JudgmentHandler::JudgmentHandler(const kson::ChartData& chartData, const BTLaneJudgments& btLaneJudgments, const FXLaneJudgments& fxLaneJudgments, const LaserLaneJudgments& laserLaneJudgments, const PlayOption& playOption, const Optional<CourseContinuation>& courseContinuation, GameMode gameMode, bool invertCamPattern)
 		: m_playOption(playOption), m_totalCombo(TotalCombo(btLaneJudgments, fxLaneJudgments, laserLaneJudgments)), m_exMaximum(ChartExMaximum(chartData)), m_scoringStatus(
 																																								TotalGaugeValue(btLaneJudgments, fxLaneJudgments, laserLaneJudgments, kScoreValueCritical, kScoreValueCritical),
 																																								GaugeValueMax(chartData.gauge.total, btLaneJudgments, fxLaneJudgments, laserLaneJudgments),
 																																								playOption.gaugeType,
 																																								courseContinuation,
 																																								gameMode, playOption.effectiveApsEnabled()),
-		  m_camPatternMain(chartData)
+		  m_camPatternMain(chartData, invertCamPattern)
 	{
 		if (playOption.effectiveBtJudgmentPlayMode() != JudgmentPlayMode::kOff &&
 			playOption.effectiveFxJudgmentPlayMode() != JudgmentPlayMode::kOff &&
@@ -197,7 +197,7 @@ namespace MusicGame::Judgment
 
 		if (result != JudgmentResult::kError)
 		{
-			if (!m_camPatternMain.hasSwingEvent(laserSlamPulse, direction))
+			if (!m_camPatternMain.hasSwingEvent(laserSlamPulse, direction) && !m_camPatternMain.hasCustomEventWithoutSlamShake(laserSlamPulse, direction))
 			{
 				m_laserSlamShakeStatus.onLaserSlamJudged(prevTimeSec, direction);
 			}

@@ -22,6 +22,9 @@ namespace MusicGame::Camera
 	public:
 		explicit CamPatternSwing(const kson::ChartData& chartData);
 
+		// 発動状態のみを初期化し、譜面の定義・イベントは保持する
+		void reset();
+
 		void onLaserSlamJudged(kson::Pulse laserSlamPulse, int32 direction, kson::Pulse currentPulse);
 
 		void applyToCamStatus(CamStatus& camStatusRef, kson::Pulse currentPulse) const;

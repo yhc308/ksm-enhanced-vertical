@@ -188,7 +188,9 @@
     "HeadingKeyboardButton": "Keyboard & Button Settings",
     "HeadingHispeedType": "Hi-Speed Settings",
     "HeadingMouseKeyboard": "Mouse & Keyboard Settings",
-    "HeadingTranslit": "Romanization Settings"
+    "HeadingTranslit": "Romanization Settings",
+    "BGBrightnessPercent": "%",
+    "ItemGameplayBGBrightness": "Gameplay BG Brightness"
   },
   "InputGate": {
     "BulkDownloadConfirm": "There are {0} charts available for input.\nWould you like to download them all at once?"

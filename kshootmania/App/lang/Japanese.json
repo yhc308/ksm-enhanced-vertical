@@ -188,7 +188,9 @@
     "HeadingKeyboardButton": "キーボード・ボタン設定",
     "HeadingHispeedType": "ハイスピード設定",
     "HeadingMouseKeyboard": "マウス・キーボード設定",
-    "HeadingTranslit": "英字表記設定"
+    "HeadingTranslit": "英字表記設定",
+    "BGBrightnessPercent": "%",
+    "ItemGameplayBGBrightness": "プレイ中の背景の明るさ"
   },
   "InputGate": {
     "BulkDownloadConfirm": "インプット可能な譜面が{0}件あります。\n一括でダウンロードしますか？"

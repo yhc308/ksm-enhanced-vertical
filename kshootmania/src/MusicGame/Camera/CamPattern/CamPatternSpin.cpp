@@ -8,6 +8,15 @@ namespace MusicGame::Camera
 	{
 	}
 
+	void CamPatternSpin::reset()
+	{
+		m_alreadyInvokedEventPulses.clear();
+		m_startPulse = kPastPulse;
+		m_durationRelPulse = kson::RelPulse{ 0 };
+		m_direction = 0;
+		m_count = 1;
+	}
+
 	void CamPatternSpin::onLaserSlamJudged(kson::Pulse laserSlamPulse, int32 direction, kson::Pulse currentPulse)
 	{
 		assert(direction == 1 || direction == -1);
@@ -36,6 +45,7 @@ namespace MusicGame::Camera
 		m_startPulse = currentPulse;
 		m_durationRelPulse = spinEvent.length;
 		m_direction = direction;
+		m_count = spinEvent.v.count;
         m_alreadyInvokedEventPulses.insert(laserSlamPulse);
 	}
 
@@ -57,7 +67,7 @@ namespace MusicGame::Camera
             double absDegrees;
             if (rate < 360.0 / 675)
             {
-                absDegrees = Sin(rate / (360.0 / 675) * 0.75) / Sin(0.75) * 360;
+                absDegrees = Sin(rate / (360.0 / 675) * 0.75) / Sin(0.75) * 360 * m_count;
             }
             else if (rate < 440.0 / 675)
             {
@@ -82,7 +92,7 @@ namespace MusicGame::Camera
 		// 背景アニメーションの角度計算
 		if (rate < 0.75)
 		{
-			camStatusRef.rotationDegLayer += -m_direction * Sin(rate * 1.1 / 0.75) / Sin(1.1) * 360 * 2;
+			camStatusRef.spinDegForLayer += -m_direction * Sin(rate * 1.1 / 0.75) / Sin(1.1) * 360 * 2;
 		}
     }
 }

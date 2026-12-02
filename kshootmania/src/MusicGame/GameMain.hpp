@@ -142,6 +142,14 @@ namespace MusicGame
 	public:
 		explicit GameMain(const GameCreateInfo& createInfo);
 
+
+#if KSM_ENABLE_DIAGNOSTICS
+		Optional<double> movieStartTimeSecForDiagnostics() const
+		{
+			return m_graphicsMain->movieStartTimeSecForDiagnostics();
+		}
+#endif
+
 		void reloadPreviewGraphics();
 		void resetPreview(double chartTime = 0.0);
 		void resetJudgeSettingLoop(double musicTime = 0);

@@ -63,7 +63,7 @@ namespace
 	FilePath CacheBasePath()
 	{
 		const FilePath songsParentPath = FileSystem::ParentPath(FsUtils::SongsDirectoryPath());
-		return FileSystem::PathAppend(FileSystem::PathAppend(FileSystem::PathAppend(songsParentPath, U"cache"), U"songs_index"), U"v5-ksm220");
+		return FileSystem::PathAppend(FileSystem::PathAppend(FileSystem::PathAppend(songsParentPath, U"cache"), U"songs_index"), U"v5-ksm230");
 	}
 
 	FilePath CacheDirectoryPath(FilePathView directoryPath)

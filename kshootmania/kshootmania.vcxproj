@@ -219,6 +219,7 @@
     <ClCompile Include="src\MusicGame\Audio\FXChipSE.cpp" />
     <ClCompile Include="src\MusicGame\Audio\LaserSlamSE.cpp" />
     <ClCompile Include="src\MusicGame\Camera\CamPattern\CamPatternMain.cpp" />
+    <ClCompile Include="src\MusicGame\Camera\CamPattern\CamPatternCustom.cpp" />
     <ClCompile Include="src\MusicGame\Camera\CamPattern\CamPatternHalfSpin.cpp" />
     <ClCompile Include="src\MusicGame\Camera\CamPattern\CamPatternSpin.cpp" />
     <ClCompile Include="src\MusicGame\Camera\CamPattern\CamPatternSwing.cpp" />
@@ -242,6 +243,9 @@
     <ClCompile Include="src\MusicGame\Graphics\HUD\TimingAdjustPanel.cpp" />
     <ClCompile Include="src\MusicGame\Graphics\HUD\GaugePanel.cpp" />
     <ClCompile Include="src\MusicGame\Graphics\HUD\MoviePanel.cpp" />
+    <ClCompile Include="src\MusicGame\Graphics\Movie\FullScreenMovie.cpp" />
+    <ClCompile Include="src\MusicGame\Graphics\Movie\MovieFrameReader.cpp" />
+    <ClCompile Include="src\MusicGame\Graphics\Movie\MovieUtils.cpp" />
     <ClCompile Include="src\MusicGame\Graphics\HUD\ScorePanel.cpp" />
     <ClCompile Include="src\MusicGame\Graphics\Jdgline\Jdgline3DGraphics.cpp" />
     <ClCompile Include="src\MusicGame\Graphics\Jdgline\Jdgoverlay3DGraphics.cpp" />
@@ -475,6 +479,7 @@
     <ClInclude Include="src\MusicGame\Audio\LaserSlamSE.hpp" />
     <ClInclude Include="src\MusicGame\Camera\CameraMath.hpp" />
     <ClInclude Include="src\MusicGame\Camera\CamPattern\CamPatternMain.hpp" />
+    <ClInclude Include="src\MusicGame\Camera\CamPattern\CamPatternCustom.hpp" />
     <ClInclude Include="src\MusicGame\Camera\CamPattern\CamPatternHalfSpin.hpp" />
     <ClInclude Include="src\MusicGame\Camera\CamPattern\CamPatternSpin.hpp" />
     <ClInclude Include="src\MusicGame\Camera\CamPattern\CamPatternSwing.hpp" />
@@ -498,6 +503,9 @@
     <ClInclude Include="src\MusicGame\Graphics\HUD\TimingAdjustPanel.hpp" />
     <ClInclude Include="src\MusicGame\Graphics\HUD\GaugePanel.hpp" />
     <ClInclude Include="src\MusicGame\Graphics\HUD\MoviePanel.hpp" />
+    <ClInclude Include="src\MusicGame\Graphics\Movie\FullScreenMovie.hpp" />
+    <ClInclude Include="src\MusicGame\Graphics\Movie\MovieFrameReader.hpp" />
+    <ClInclude Include="src\MusicGame\Graphics\Movie\MovieUtils.hpp" />
     <ClInclude Include="src\MusicGame\Graphics\HUD\ScorePanel.hpp" />
     <ClInclude Include="src\MusicGame\Graphics\Jdgline\Jdgline3DGraphics.hpp" />
     <ClInclude Include="src\MusicGame\Graphics\Jdgline\Jdgoverlay3DGraphics.hpp" />

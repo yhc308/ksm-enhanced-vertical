@@ -188,7 +188,9 @@
     "HeadingKeyboardButton": "键盘・按键设置",
     "HeadingHispeedType": "Hi-Speed 设置",
     "HeadingMouseKeyboard": "鼠标・键盘设置",
-    "HeadingTranslit": "拉丁字母显示设置"
+    "HeadingTranslit": "拉丁字母显示设置",
+    "BGBrightnessPercent": "%",
+    "ItemGameplayBGBrightness": "游戏中的背景亮度"
   },
   "InputGate": {
     "BulkDownloadConfirm": "有 {0} 个可输入的谱面。\n是否一次全部下载？"

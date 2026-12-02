@@ -11,6 +11,7 @@
 #include "HUD/MoviePanel.hpp"
 #include "HUD/TimingOverlay.hpp"
 #include "HUD/PlayJudgeIndicator.hpp"
+#include "Movie/FullScreenMovie.hpp"
 #include "MusicGame/GameStatus.hpp"
 #include "MusicGame/ViewStatus.hpp"
 #include "MusicGame/Scroll/HighwayScroll.hpp"
@@ -58,6 +59,7 @@ namespace MusicGame::Graphics
 		const Mat4x4 m_bgTransform;
 		std::array<Array<Texture>, 2> m_layerFrameTextures;
 		const Mat4x4 m_layerTransform;
+		const Mat4x4 m_bgDimmerTransform;
 
 		Highway3DGraphics m_highway3DGraphics;
 
@@ -76,6 +78,9 @@ namespace MusicGame::Graphics
 		MoviePanel m_moviePanel;
 		TimingOverlay m_timingOverlay;
 		PlayJudgeIndicator m_playJudgeIndicator;
+		FullScreenMovie m_fullScreenMovie;
+		const Mat4x4 m_fullScreenMovieTransform;
+		const kson::KshMovieInfo m_movieInfo;
 
 		const PlayOption m_playOption;
 		const bool m_layerTilt;
@@ -89,10 +94,26 @@ namespace MusicGame::Graphics
 
 		void drawLayer(const kson::ChartData& chartData, const GameStatus& gameStatus, const ViewStatus& viewStatus) const;
 
+		void drawFullScreenMovie(const ViewStatus& viewStatus) const;
+
+		void drawBGDimmer() const;
+
 	public:
 		explicit GraphicsMain(const kson::ChartData& chartData, const kson::TimingCache& timingCache, const std::array<HashSet<kson::Pulse>, kNumSRandomLanesSZ>& fxChipKeySoundPulses, FilePathView parentPath, const PlayOption& playOption);
 
 		void prepareMovie(double globalOffsetSec);
+
+#if KSM_ENABLE_DIAGNOSTICS
+		Optional<double> movieStartTimeSecForDiagnostics() const
+		{
+			if (m_fullScreenMovie.isEnabled())
+				return m_fullScreenMovie.startTimeSecForDiagnostics();
+			if (m_moviePanel.isEnabled())
+				return m_moviePanel.startTimeSecForDiagnostics();
+			return none;
+		}
+#endif
+
 
 		void update(const GameStatus& gameStatus, const ViewStatus& viewStatus, const kson::TimingCache& timingCache);
 
