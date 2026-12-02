@@ -107,6 +107,7 @@ namespace I18n
 		SlamThickness,
 		KeyBeamLength,
 		KeyBeamOpacity,
+		MovieOpacity,
 		MovieLayoutLabel,
 		MovieLayoutLaneReference,
 		MovieLayoutFillScreen,

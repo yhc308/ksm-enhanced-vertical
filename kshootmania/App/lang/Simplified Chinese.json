@@ -296,6 +296,7 @@
     "SlamThickness": "直角激光厚度：{0}%",
     "KeyBeamLength": "按键光效长度：{0}%",
     "KeyBeamOpacity": "按键光效不透明度：{0}%",
+    "MovieOpacity": "BGA不透明度: {0}%",
     "MovieLayoutLabel": "竖屏视频布局",
     "MovieLayoutLaneReference": "轨道对齐",
     "MovieLayoutFillScreen": "填满屏幕",

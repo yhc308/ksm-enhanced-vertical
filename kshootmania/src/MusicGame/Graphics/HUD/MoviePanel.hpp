@@ -42,7 +42,7 @@ namespace MusicGame::Graphics
 
 		void update(double currentTimeSec, bool isPaused);
 
-		void draw() const;
+		void draw(double opacity = 1.0) const;
 
 		[[nodiscard]]
 		bool isEnabled() const;

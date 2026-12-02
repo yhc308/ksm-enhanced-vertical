@@ -44,9 +44,9 @@ namespace MusicGame::Graphics
 
 	namespace
 	{
-		bool MovieEnabled(const PlayOption& playOption)
+		bool MovieEnabled(const PlayOption& playOption, Optional<bool> previewMovieVisible)
 		{
-			return playOption.movieEnabled && (!playOption.skinPreview || SkinPreset::Current().previewMovieEnabled);
+			return playOption.movieEnabled && (!playOption.skinPreview || previewMovieVisible.value_or(SkinPreset::Current().previewMovieEnabled));
 		}
 
 		constexpr double kCameraVerticalFOV = 45_deg;
@@ -379,6 +379,9 @@ namespace MusicGame::Graphics
 
 	void GraphicsMain::drawFullScreenMovie(const ViewStatus& viewStatus) const
 	{
+		const double opacity = MovieUtils::ApplyUserOpacity(m_movieInfo.opacity, SkinPreset::Current().movieOpacityPercent);
+		if (opacity <= 0.0)
+			return;
 		const ScopedRenderStates3D samplerState(SamplerState::ClampLinear);
 		const ScopedRenderStates3D renderState(m_movieInfo.blendMode == kson::KshMovieBlendMode::kAdditive ? BlendState::Additive : BlendState::NonPremultiplied, DepthStencilState::Default2D);
 
@@ -395,7 +398,6 @@ namespace MusicGame::Graphics
 		// 回転の中心はレイヤーアニメーションと同じ位置
 		const Mat4x4 transform = m_laneAlignedMovie ? m_laneMovieTransform.rotated(movieTiltRadians) :
 			m_fullScreenMovieTransform * TiltTransformMatrix(movieTiltRadians, m_vertical ? VerticalBackdropPivot(m_camera, kLayerBillboardPosition) : kLayerBillboardPosition);
-		const double opacity = Clamp(m_movieInfo.opacity, 0.0, 1.0);
 		if (m_fullScreenMovie.hasFrame())
 		{
 			m_bgBillboardMesh.draw(transform, m_fullScreenMovie.texture(), ColorF{ 1.0, opacity });
@@ -414,7 +416,7 @@ namespace MusicGame::Graphics
 		m_bgBillboardMesh.draw(m_bgDimmerTransform, ColorF{ 0.0, 1.0 - m_playOption.bgBrightness });
 	}
 
-	GraphicsMain::GraphicsMain(const kson::ChartData& chartData, const kson::TimingCache& timingCache, const std::array<HashSet<kson::Pulse>, kNumSRandomLanesSZ>& fxChipKeySoundPulses, FilePathView parentPath, const PlayOption& playOption, Optional<double> previewLayerFrameOriginTimeSec)
+	GraphicsMain::GraphicsMain(const kson::ChartData& chartData, const kson::TimingCache& timingCache, const std::array<HashSet<kson::Pulse>, kNumSRandomLanesSZ>& fxChipKeySoundPulses, FilePathView parentPath, const PlayOption& playOption, Optional<double> previewLayerFrameOriginTimeSec, Optional<bool> previewMovieVisible)
 		: m_camera(GameRender::VerticalEnabled()
 			? Vertical::MakeCamera(GameRender::Size(), Vertical::ModConfig::Load().layout)
 			: BasicCamera3D{ GameRender::Size(), kCameraVerticalFOV, kCameraPosition, kCameraLookAt })
@@ -446,8 +448,8 @@ namespace MusicGame::Graphics
 		, m_hudCanvas(LoadHUDCanvas())
 		, m_gaugePanel(ToGaugeCalcType(playOption.gaugeType, playOption.gameMode))
 		, m_laserApproachIndicator(chartData)
-		, m_moviePanel(MovieFilePath(chartData, parentPath), chartData.bg.legacy.movie.offset / 1000.0 / playOption.nonZeroPlaybackSpeed(), playOption.playbackSpeed, chartData.bg.legacy.movie.loop, MovieEnabled(playOption) && chartData.bg.legacy.movie.placement == kson::KshMoviePlacement::kPanel)
-		, m_fullScreenMovie(MovieFilePath(chartData, parentPath), chartData.bg.legacy.movie.offset / 1000.0 / playOption.nonZeroPlaybackSpeed(), playOption.nonZeroPlaybackSpeed(), chartData.bg.legacy.movie.loop, MovieEnabled(playOption) && playOption.showBG && chartData.bg.legacy.movie.placement != kson::KshMoviePlacement::kPanel)
+		, m_moviePanel(MovieFilePath(chartData, parentPath), chartData.bg.legacy.movie.offset / 1000.0 / playOption.nonZeroPlaybackSpeed(), playOption.playbackSpeed, chartData.bg.legacy.movie.loop, MovieEnabled(playOption, previewMovieVisible) && chartData.bg.legacy.movie.placement == kson::KshMoviePlacement::kPanel)
+		, m_fullScreenMovie(MovieFilePath(chartData, parentPath), chartData.bg.legacy.movie.offset / 1000.0 / playOption.nonZeroPlaybackSpeed(), playOption.nonZeroPlaybackSpeed(), chartData.bg.legacy.movie.loop, MovieEnabled(playOption, previewMovieVisible) && playOption.showBG && chartData.bg.legacy.movie.placement != kson::KshMoviePlacement::kPanel)
 		, m_fullScreenMovieTransform(MovieUtils::FullScreenTransform(m_camera, chartData.bg.legacy.movie, m_fullScreenMovie.size(), kLayerBillboardPosition))
 		, m_laneAlignedMovie(m_vertical && SkinPreset::Current().movieLayout == SkinPreset::MovieLayout::LaneReference)
 		, m_laneMovieTransform(m_laneAlignedMovie ? MovieUtils::LaneReferenceMovieTransform(m_camera, chartData.bg.legacy.movie, m_fullScreenMovie.size(), kLayerBillboardPosition) : MovieUtils::LaneMovieTransform{})
@@ -757,7 +759,7 @@ namespace MusicGame::Graphics
 			approachAnchorY = m_camera.worldToScreenPoint(matrix.transformPoint(m_highway3DGraphics.displayNoteAnchor())).y;
 		}
 		m_laserApproachIndicator.draw(gameStatus.currentTimeSec, approachAnchorY);
-		m_moviePanel.draw();
+		m_moviePanel.draw(MovieUtils::ApplyUserOpacity(1.0, SkinPreset::Current().movieOpacityPercent));
 		m_timingOverlay.draw();
 
 		// HARDゲージ落ち時の赤色オーバーレイ

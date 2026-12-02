@@ -296,6 +296,7 @@
     "SlamThickness": "직각 레이저 두께: {0}%",
     "KeyBeamLength": "키빔 길이: {0}%",
     "KeyBeamOpacity": "키빔 투명도: {0}%",
+    "MovieOpacity": "BGA 투명도: {0}%",
     "MovieLayoutLabel": "세로 영상 배치",
     "MovieLayoutLaneReference": "레인 기준",
     "MovieLayoutFillScreen": "화면 채움",

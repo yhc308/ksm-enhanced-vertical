@@ -296,6 +296,7 @@
     "SlamThickness": "Laser slam thickness: {0}%",
     "KeyBeamLength": "Key beam length: {0}%",
     "KeyBeamOpacity": "Key beam opacity: {0}%",
+    "MovieOpacity": "BGA opacity: {0}%",
     "MovieLayoutLabel": "Portrait video",
     "MovieLayoutLaneReference": "Lane aligned",
     "MovieLayoutFillScreen": "Fill screen",

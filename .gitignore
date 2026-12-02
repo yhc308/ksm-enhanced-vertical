@@ -510,3 +510,6 @@ __pycache__/
 
 # Upstream version maintenance policy
 !/docs/UPSTREAM_UPDATE_POLICY.md
+
+# Owned silent viewport movie; arbitrary user movies remain excluded.
+!/kshootmania/App/skin_preview/Preview_BGA.mp4

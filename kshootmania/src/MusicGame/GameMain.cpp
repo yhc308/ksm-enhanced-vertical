@@ -1,4 +1,5 @@
 ﻿#include "Ini/AudioCalibration.hpp"
+#include "Common/SkinPreset.hpp"
 #include "ksmaudio/Diagnostics.hpp"
 #include "GameMain.hpp"
 #include "Audio/AudioDefines.hpp"
@@ -354,7 +355,7 @@ namespace MusicGame
 																																																																																																																							   createInfo.playOption,
 																																																																																																																							   createInfo.courseContinuation,
 																																																																																																																							   createInfo.playOption.gameMode, m_noteArrangement.turnTable.invertLaserValue)),
-		  m_camSystem(m_chartData), m_highwayScroll(m_chartData), m_bgm(CreateBGM(m_chartData, m_parentPath, createInfo.playOption, createInfo.folderConfIni)), m_assistTick(createInfo.assistTickMode), m_laserSlamSE(m_chartData, m_timingCache, m_parentPath, createInfo.playOption.isAutoPlaySE, createInfo.folderConfIni.volumeScale), m_fxChipSE(m_chartData, m_timingCache, m_parentPath, createInfo.playOption.isAutoPlaySE, createInfo.folderConfIni.volumeScale), m_hardFailedSound("se/play_hardfailed.wav"), m_audioEffectMain(m_bgm, m_chartData, m_timingCache, m_parentPath, createInfo.playOption.effectiveAudioProcDelayMs() / 1000.0, m_chartData.audio.bgm.vol * createInfo.folderConfIni.volumeScale), m_hispeedSettingMenu(createInfo.playOption.availableHispeedTypes, createInfo.playOption.hispeedSetting, kson::GetEffectiveStdBPM(m_chartData), GetInitialBPM(m_chartData)), m_graphicsMain(std::make_unique<Graphics::GraphicsMain>(m_chartData, m_timingCache, m_fxChipKeySoundPulses, m_parentPath, createInfo.playOption))
+		  m_camSystem(m_chartData), m_highwayScroll(m_chartData), m_bgm(CreateBGM(m_chartData, m_parentPath, createInfo.playOption, createInfo.folderConfIni)), m_assistTick(createInfo.assistTickMode), m_laserSlamSE(m_chartData, m_timingCache, m_parentPath, createInfo.playOption.isAutoPlaySE, createInfo.folderConfIni.volumeScale), m_fxChipSE(m_chartData, m_timingCache, m_parentPath, createInfo.playOption.isAutoPlaySE, createInfo.folderConfIni.volumeScale), m_hardFailedSound("se/play_hardfailed.wav"), m_audioEffectMain(m_bgm, m_chartData, m_timingCache, m_parentPath, createInfo.playOption.effectiveAudioProcDelayMs() / 1000.0, m_chartData.audio.bgm.vol * createInfo.folderConfIni.volumeScale), m_hispeedSettingMenu(createInfo.playOption.availableHispeedTypes, createInfo.playOption.hispeedSetting, kson::GetEffectiveStdBPM(m_chartData), GetInitialBPM(m_chartData)), m_previewMovieVisible(SkinPreset::Current().previewMovieEnabled), m_graphicsMain(std::make_unique<Graphics::GraphicsMain>(m_chartData, m_timingCache, m_fxChipKeySoundPulses, m_parentPath, createInfo.playOption, none, m_previewMovieVisible))
 	{
 	}
 
@@ -554,16 +555,33 @@ namespace MusicGame
 		m_bgm.play();
 	}
 
-	void GameMain::reloadPreviewGraphics()
+	void GameMain::reloadPreviewGraphics(Optional<bool> previewMovieVisible)
 	{
 		const GameRender::Scope renderScope{ m_renderContext };
 		if (!m_playOption.skinPreview)
 			return;
+		const bool movieVisible = previewMovieVisible.value_or(m_previewMovieVisible);
 		const double layerOrigin = m_graphicsMain->layerFrameOriginTimeSec();
-		auto next = std::make_unique<Graphics::GraphicsMain>(m_chartData, m_timingCache, m_fxChipKeySoundPulses, m_parentPath, m_playOption, layerOrigin);
+		auto next = std::make_unique<Graphics::GraphicsMain>(m_chartData, m_timingCache, m_fxChipKeySoundPulses, m_parentPath, m_playOption, layerOrigin, movieVisible);
 		next->prepareMovie(m_playOption.effectiveGlobalOffsetMs() / 1000.0);
 		next->update(m_gameStatus, m_viewStatus, m_timingCache);
 		m_graphicsMain.swap(next);
+		m_previewMovieVisible = movieVisible;
+	}
+
+	void GameMain::setPreviewMovieVisible(bool visible)
+	{
+		if (!m_playOption.skinPreview || m_previewMovieVisible == visible)
+			return;
+		// Native MOVIE OFF and background visibility remain authoritative.
+		// The temporary preview never changes the saved skin preference.
+		if (!m_playOption.movieEnabled || m_chartData.bg.legacy.movie.filename.empty() ||
+			(m_chartData.bg.legacy.movie.placement != kson::KshMoviePlacement::kPanel && !m_playOption.showBG))
+		{
+			m_previewMovieVisible = visible;
+			return;
+		}
+		reloadPreviewGraphics(visible);
 	}
 
 	void GameMain::resetPreview(double chartTime)

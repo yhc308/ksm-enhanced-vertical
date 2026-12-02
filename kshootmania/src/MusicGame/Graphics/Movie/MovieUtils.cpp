@@ -199,6 +199,12 @@ namespace MusicGame::Graphics::MovieUtils
 		return LaneMovieTransform{ nativeBillboard, nativeToTarget, layerPosition };
 	}
 
+	double ApplyUserOpacity(double authoredOpacity, int32 userOpacityPercent)
+	{
+		const double chartAlpha = std::isfinite(authoredOpacity) ? Clamp(authoredOpacity, 0.0, 1.0) : 0.0;
+		return chartAlpha * Clamp(userOpacityPercent, 0, 100) / 100.0;
+	}
+
 	Optional<FilePath> LoadWithFallback(const FilePath& moviePath, const std::function<bool(const FilePath&)>& fnLoad)
 	{
 		if (FileSystem::Exists(moviePath) && fnLoad(moviePath))

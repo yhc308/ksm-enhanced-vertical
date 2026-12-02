@@ -103,9 +103,10 @@ namespace MusicGame::Graphics
 		}
 	}
 
-	void MoviePanel::draw() const
+	void MoviePanel::draw(double opacity) const
 	{
-		if (!m_enabled || !m_movie)
+		const double alpha = Clamp(opacity, 0.0, 1.0);
+		if (!m_enabled || !m_movie || alpha <= 0.0)
 		{
 			return;
 		}
@@ -128,14 +129,14 @@ namespace MusicGame::Graphics
 			const Vec2 frameSize = verticalEnabled ? targetSize : ScreenUtils::Scaled(Vec2{ kFrameWidth, kFrameHeight });
 			const Vec2 frameCenter = basePos + Vec2{ targetSize.x / 2, targetSize.y / 2 };
 			const Vec2 framePos = frameCenter - frameSize / 2;
-			RectF{ framePos, frameSize }.draw(ColorF{ Palette::White, kFrameAlpha });
+			RectF{ framePos, frameSize }.draw(ColorF{ Palette::White, kFrameAlpha * alpha });
 		}
 
 		// 動画再生前は黒塗り、再生開始後は動画を描画
 		if (!m_started)
 		{
 			// 黒塗り
-			RectF{ basePos, targetSize }.draw(Palette::Black);
+			RectF{ basePos, targetSize }.draw(ColorF{ 0.0, alpha });
 		}
 		else
 		{
@@ -159,7 +160,7 @@ namespace MusicGame::Graphics
 			const Vec2 drawPos = basePos + (targetSize - drawSize) / 2;
 
 			// 動画描画
-			m_movie.resized(drawSize).draw(drawPos);
+			m_movie.resized(drawSize).draw(drawPos, ColorF{ 1.0, alpha });
 		}
 	}
 

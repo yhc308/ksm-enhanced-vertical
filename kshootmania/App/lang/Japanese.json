@@ -296,6 +296,7 @@
     "SlamThickness": "直角レーザー太さ: {0}%",
     "KeyBeamLength": "キービーム長さ: {0}%",
     "KeyBeamOpacity": "キービーム不透明度: {0}%",
+    "MovieOpacity": "BGA不透明度: {0}%",
     "MovieLayoutLabel": "縦画面動画配置",
     "MovieLayoutLaneReference": "レーン基準",
     "MovieLayoutFillScreen": "画面全体",

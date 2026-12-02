@@ -43,6 +43,10 @@ namespace MusicGame::Graphics::MovieUtils
 	[[nodiscard]]
 	Mat4x4 FullScreenTransform(const BasicCamera3D& camera, const kson::KshMovieInfo& movieInfo, Size movieSize, const Float3& layerPosition, const ScreenLayout& layout = {});
 
+	/// @brief 譜面の不透明度を保持し、ユーザー指定の動画不透明度を重ねる
+	[[nodiscard]]
+	double ApplyUserOpacity(double authoredOpacity, int32 userOpacityPercent);
+
 	/// @brief 動画ファイルの読み込み
 	/// @param moviePath 動画ファイルのパス
 	/// @param fnLoad パスを受け取って読み込みを行い、成功したかを返す関数

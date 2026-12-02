@@ -296,6 +296,7 @@
     "SlamThickness": "直角雷射厚度：{0}%",
     "KeyBeamLength": "按鍵光效長度：{0}%",
     "KeyBeamOpacity": "按鍵光效不透明度：{0}%",
+    "MovieOpacity": "BGA不透明度: {0}%",
     "MovieLayoutLabel": "直式影片配置",
     "MovieLayoutLaneReference": "軌道對齊",
     "MovieLayoutFillScreen": "填滿畫面",
