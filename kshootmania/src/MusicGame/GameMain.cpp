@@ -559,7 +559,8 @@ namespace MusicGame
 		const GameRender::Scope renderScope{ m_renderContext };
 		if (!m_playOption.skinPreview)
 			return;
-		auto next = std::make_unique<Graphics::GraphicsMain>(m_chartData, m_timingCache, m_fxChipKeySoundPulses, m_parentPath, m_playOption);
+		const double layerOrigin = m_graphicsMain->layerFrameOriginTimeSec();
+		auto next = std::make_unique<Graphics::GraphicsMain>(m_chartData, m_timingCache, m_fxChipKeySoundPulses, m_parentPath, m_playOption, layerOrigin);
 		next->prepareMovie(m_playOption.effectiveGlobalOffsetMs() / 1000.0);
 		next->update(m_gameStatus, m_viewStatus, m_timingCache);
 		m_graphicsMain.swap(next);

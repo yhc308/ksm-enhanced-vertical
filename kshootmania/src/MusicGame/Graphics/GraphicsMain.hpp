@@ -12,6 +12,7 @@
 #include "HUD/TimingOverlay.hpp"
 #include "HUD/PlayJudgeIndicator.hpp"
 #include "Movie/FullScreenMovie.hpp"
+#include "Movie/MovieUtils.hpp"
 #include "MusicGame/GameStatus.hpp"
 #include "MusicGame/ViewStatus.hpp"
 #include "MusicGame/Scroll/HighwayScroll.hpp"
@@ -80,6 +81,8 @@ namespace MusicGame::Graphics
 		PlayJudgeIndicator m_playJudgeIndicator;
 		FullScreenMovie m_fullScreenMovie;
 		const Mat4x4 m_fullScreenMovieTransform;
+		const bool m_laneAlignedMovie;
+		const MovieUtils::LaneMovieTransform m_laneMovieTransform;
 		const kson::KshMovieInfo m_movieInfo;
 
 		const PlayOption m_playOption;
@@ -98,12 +101,26 @@ namespace MusicGame::Graphics
 
 		void drawBGDimmer() const;
 
+		double moviePreStartOffset() const;
+
 	public:
-		explicit GraphicsMain(const kson::ChartData& chartData, const kson::TimingCache& timingCache, const std::array<HashSet<kson::Pulse>, kNumSRandomLanesSZ>& fxChipKeySoundPulses, FilePathView parentPath, const PlayOption& playOption);
+		explicit GraphicsMain(const kson::ChartData& chartData, const kson::TimingCache& timingCache, const std::array<HashSet<kson::Pulse>, kNumSRandomLanesSZ>& fxChipKeySoundPulses, FilePathView parentPath, const PlayOption& playOption, Optional<double> previewLayerFrameOriginTimeSec = none);
 
 		void prepareMovie(double globalOffsetSec);
 
+		// Keep the preview layer phase when graphics settings rebuild its renderer.
+		[[nodiscard]]
+		double layerFrameOriginTimeSec() const
+		{
+			return m_layerFrameOriginTimeSec;
+		}
+
 #if KSM_ENABLE_DIAGNOSTICS
+		double moviePreStartOffsetForDiagnostics() const
+		{
+			return moviePreStartOffset();
+		}
+
 		Optional<double> movieStartTimeSecForDiagnostics() const
 		{
 			if (m_fullScreenMovie.isEnabled())

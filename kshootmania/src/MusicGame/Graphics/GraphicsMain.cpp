@@ -13,6 +13,7 @@
 #include "Vertical/VerticalCameraProfile.hpp"
 #include "Vertical/VerticalHUDLayout.hpp"
 #include "MusicGame/Camera/CameraMath.hpp"
+#include <cmath>
 
 namespace MusicGame::Graphics
 {
@@ -43,6 +44,11 @@ namespace MusicGame::Graphics
 
 	namespace
 	{
+		bool MovieEnabled(const PlayOption& playOption)
+		{
+			return playOption.movieEnabled && (!playOption.skinPreview || SkinPreset::Current().previewMovieEnabled);
+		}
+
 		constexpr double kCameraVerticalFOV = 45_deg;
 		constexpr Vec3 kCameraPosition = HighwayArrival::kUpstreamCameraEye;
 
@@ -387,7 +393,8 @@ namespace MusicGame::Graphics
 		}
 
 		// 回転の中心はレイヤーアニメーションと同じ位置
-		const Mat4x4 transform = m_fullScreenMovieTransform * TiltTransformMatrix(movieTiltRadians, m_vertical ? VerticalBackdropPivot(m_camera, kLayerBillboardPosition) : kLayerBillboardPosition);
+		const Mat4x4 transform = m_laneAlignedMovie ? m_laneMovieTransform.rotated(movieTiltRadians) :
+			m_fullScreenMovieTransform * TiltTransformMatrix(movieTiltRadians, m_vertical ? VerticalBackdropPivot(m_camera, kLayerBillboardPosition) : kLayerBillboardPosition);
 		const double opacity = Clamp(m_movieInfo.opacity, 0.0, 1.0);
 		if (m_fullScreenMovie.hasFrame())
 		{
@@ -407,7 +414,7 @@ namespace MusicGame::Graphics
 		m_bgBillboardMesh.draw(m_bgDimmerTransform, ColorF{ 0.0, 1.0 - m_playOption.bgBrightness });
 	}
 
-	GraphicsMain::GraphicsMain(const kson::ChartData& chartData, const kson::TimingCache& timingCache, const std::array<HashSet<kson::Pulse>, kNumSRandomLanesSZ>& fxChipKeySoundPulses, FilePathView parentPath, const PlayOption& playOption)
+	GraphicsMain::GraphicsMain(const kson::ChartData& chartData, const kson::TimingCache& timingCache, const std::array<HashSet<kson::Pulse>, kNumSRandomLanesSZ>& fxChipKeySoundPulses, FilePathView parentPath, const PlayOption& playOption, Optional<double> previewLayerFrameOriginTimeSec)
 		: m_camera(GameRender::VerticalEnabled()
 			? Vertical::MakeCamera(GameRender::Size(), Vertical::ModConfig::Load().layout)
 			: BasicCamera3D{ GameRender::Size(), kCameraVerticalFOV, kCameraPosition, kCameraLookAt })
@@ -439,14 +446,18 @@ namespace MusicGame::Graphics
 		, m_hudCanvas(LoadHUDCanvas())
 		, m_gaugePanel(ToGaugeCalcType(playOption.gaugeType, playOption.gameMode))
 		, m_laserApproachIndicator(chartData)
-		, m_moviePanel(MovieFilePath(chartData, parentPath), chartData.bg.legacy.movie.offset / 1000.0 / playOption.nonZeroPlaybackSpeed(), playOption.playbackSpeed, chartData.bg.legacy.movie.loop, playOption.movieEnabled && chartData.bg.legacy.movie.placement == kson::KshMoviePlacement::kPanel)
-		, m_fullScreenMovie(MovieFilePath(chartData, parentPath), chartData.bg.legacy.movie.offset / 1000.0 / playOption.nonZeroPlaybackSpeed(), playOption.nonZeroPlaybackSpeed(), chartData.bg.legacy.movie.loop, playOption.movieEnabled && playOption.showBG && chartData.bg.legacy.movie.placement != kson::KshMoviePlacement::kPanel)
+		, m_moviePanel(MovieFilePath(chartData, parentPath), chartData.bg.legacy.movie.offset / 1000.0 / playOption.nonZeroPlaybackSpeed(), playOption.playbackSpeed, chartData.bg.legacy.movie.loop, MovieEnabled(playOption) && chartData.bg.legacy.movie.placement == kson::KshMoviePlacement::kPanel)
+		, m_fullScreenMovie(MovieFilePath(chartData, parentPath), chartData.bg.legacy.movie.offset / 1000.0 / playOption.nonZeroPlaybackSpeed(), playOption.nonZeroPlaybackSpeed(), chartData.bg.legacy.movie.loop, MovieEnabled(playOption) && playOption.showBG && chartData.bg.legacy.movie.placement != kson::KshMoviePlacement::kPanel)
 		, m_fullScreenMovieTransform(MovieUtils::FullScreenTransform(m_camera, chartData.bg.legacy.movie, m_fullScreenMovie.size(), kLayerBillboardPosition))
+		, m_laneAlignedMovie(m_vertical && SkinPreset::Current().movieLayout == SkinPreset::MovieLayout::LaneReference)
+		, m_laneMovieTransform(m_laneAlignedMovie ? MovieUtils::LaneReferenceMovieTransform(m_camera, chartData.bg.legacy.movie, m_fullScreenMovie.size(), kLayerBillboardPosition) : MovieUtils::LaneMovieTransform{})
 		, m_movieInfo(chartData.bg.legacy.movie)
 		, m_playOption(playOption)
 		, m_layerTilt(chartData.bg.legacy.layer.rotation.tilt && !ModDiagnostics::Arguments().contains(U"--vertical-preview-layer-static"))
 		, m_layerSpin(chartData.bg.legacy.layer.rotation.spin && !ModDiagnostics::Arguments().contains(U"--vertical-preview-layer-static"))
-		, m_layerFrameOriginTimeSec(-TimeSecBeforeStart(hasMovie()).count())
+		// Visibility changes must not shift a running preview layer by the movie preload interval.
+		// Ordinary playback always uses the original movie-dependent epoch.
+		, m_layerFrameOriginTimeSec(playOption.skinPreview && previewLayerFrameOriginTimeSec && std::isfinite(*previewLayerFrameOriginTimeSec) ? *previewLayerFrameOriginTimeSec : -TimeSecBeforeStart(hasMovie()).count())
 		, m_layerFrameOriginPulse(static_cast<kson::Pulse>(kson::SecToPulseDouble(m_layerFrameOriginTimeSec, chartData.beat, timingCache)))
 	{
 		const String layerName = Unicode::FromUTF8(chartData.bg.legacy.layer.filename);
@@ -523,6 +534,13 @@ namespace MusicGame::Graphics
 		if (GameRender::VerticalEnabled())
 			append(Vertical::BarWorldCenter(view));
 		return result;
+	}
+
+	double GraphicsMain::moviePreStartOffset() const
+	{
+		// A preview visibility change must not move the progress marker.
+		return m_playOption.skinPreview ? -m_layerFrameOriginTimeSec :
+			(hasMovie() ? kPreStartOffsetWithMovieSec : kPreStartOffsetSec);
 	}
 
 	void GraphicsMain::prepareMovie(double globalOffsetSec)
@@ -682,7 +700,7 @@ namespace MusicGame::Graphics
 			return;
 		}
 		{
-			const double preStartOffset = hasMovie() ? kPreStartOffsetWithMovieSec : kPreStartOffsetSec;
+			const double preStartOffset = moviePreStartOffset();
 			const double totalDurationSec = bgmDuration.count() + preStartOffset;
 			const double progress = Clamp((gameStatus.currentTimeSec + preStartOffset) / totalDurationSec, 0.0, 1.0);
 
@@ -716,7 +734,7 @@ namespace MusicGame::Graphics
 				m_achievementPanel.draw(gameStatus);
 			}
 			const double progress = Clamp(gameStatus.currentTimeSec / (bgmDuration.count() +
-																	   (hasMovie() ? kPreStartOffsetWithMovieSec : kPreStartOffsetSec)),
+																	   moviePreStartOffset()),
 										  0.0, 1.0);
 			const auto progressRect = Vertical::HUDRect(U"Progress");
 			const ScopedRenderStates2D sampler{ SamplerState::ClampLinear };

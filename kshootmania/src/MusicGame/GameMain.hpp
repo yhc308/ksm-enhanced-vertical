@@ -148,6 +148,16 @@ namespace MusicGame
 		{
 			return m_graphicsMain->movieStartTimeSecForDiagnostics();
 		}
+
+		double moviePreStartOffsetForDiagnostics() const
+		{
+			return m_graphicsMain->moviePreStartOffsetForDiagnostics();
+		}
+
+		double layerEpochForDiagnostics() const
+		{
+			return m_graphicsMain->layerFrameOriginTimeSec();
+		}
 #endif
 
 		void reloadPreviewGraphics();
