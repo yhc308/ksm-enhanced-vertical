@@ -1,6 +1,8 @@
 ﻿#include "BTOptionPanel.hpp"
 #include "Common/CommonDefines.hpp"
 #include "Common/MathUtils.hpp"
+#include "Common/MessageBoxUtils.hpp"
+#include "Common/SkinPreset.hpp"
 #include "I18n/I18n.hpp"
 #include "Ini/ConfigIni.hpp"
 #include "RuntimeConfig.hpp"
@@ -732,8 +734,14 @@ bool BTOptionPanel::update(double currentChartStdBPM)
 			}
 			else if (currentItem == BTCMenuItem::kMovie)
 			{
+				const int32 previous = m_movie.cursor();
 				m_movie.update();
-				valueChanged = m_movie.deltaCursor() != 0;
+				if (m_movie.deltaCursor() != 0 && !SkinPreset::SetMovieEnabled(m_movie.cursorAs<MovieMode>() == MovieMode::kOn))
+				{
+					m_movie.setCursor(previous);
+					MessageBoxUtils::ShowOK(I18n::Get(I18n::Mod::SkinSaveFailed), MessageBoxStyle::Error);
+				}
+				// The shared transition already performed the checked native save.
 			}
 
 			if (valueChanged)
@@ -923,7 +931,7 @@ void BTOptionPanel::saveToConfigIni()
 		ConfigIni::SetString(ConfigIni::Key::kNoteSkin, U"default");
 	}
 
-	ConfigIni::SetInt(ConfigIni::Key::kBGMovie, m_movie.cursor());
+	// MOVIE is saved only by its explicit transition, never by unrelated BT changes.
 
 	// BT-Dメニュー(ハイスピード)の設定
 	const HispeedType hispeedType = m_hispeedTypeMenu.cursorValue();

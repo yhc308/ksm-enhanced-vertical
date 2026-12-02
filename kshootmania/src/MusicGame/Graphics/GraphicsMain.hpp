@@ -104,7 +104,7 @@ namespace MusicGame::Graphics
 		double moviePreStartOffset() const;
 
 	public:
-		explicit GraphicsMain(const kson::ChartData& chartData, const kson::TimingCache& timingCache, const std::array<HashSet<kson::Pulse>, kNumSRandomLanesSZ>& fxChipKeySoundPulses, FilePathView parentPath, const PlayOption& playOption, Optional<double> previewLayerFrameOriginTimeSec = none, Optional<bool> previewMovieVisible = none);
+		explicit GraphicsMain(const kson::ChartData& chartData, const kson::TimingCache& timingCache, const std::array<HashSet<kson::Pulse>, kNumSRandomLanesSZ>& fxChipKeySoundPulses, FilePathView parentPath, const PlayOption& playOption, Optional<double> previewLayerFrameOriginTimeSec = none, Optional<bool> previewMovieVisible = none, Optional<bool> previewNativeMovieEnabled = none);
 
 		void prepareMovie(double globalOffsetSec);
 

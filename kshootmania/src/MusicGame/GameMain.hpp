@@ -105,6 +105,7 @@ namespace MusicGame
 		HispeedSettingMenu m_hispeedSettingMenu; // ハイスピード設定メニュー
 
 		// グラフィックス
+		bool m_previewNativeMovieEnabled = false;
 		bool m_previewMovieVisible = false;
 		std::unique_ptr<Graphics::GraphicsMain> m_graphicsMain;
 		Optional<std::pair<int32, double>> m_previewResetValues;
@@ -161,8 +162,8 @@ namespace MusicGame
 		}
 #endif
 
-		void reloadPreviewGraphics(Optional<bool> previewMovieVisible = none);
-		void setPreviewMovieVisible(bool visible);
+		void reloadPreviewGraphics(Optional<bool> previewMovieVisible = none, Optional<bool> previewNativeMovieEnabled = none);
+		void setPreviewMovieVisible(bool visible, Optional<bool> previewNativeMovieEnabled = none);
 		void resetPreview(double chartTime = 0.0);
 		void resetJudgeSettingLoop(double musicTime = 0);
 		double settingsMusicTime() const

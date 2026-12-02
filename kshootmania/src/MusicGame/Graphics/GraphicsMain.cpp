@@ -44,9 +44,10 @@ namespace MusicGame::Graphics
 
 	namespace
 	{
-		bool MovieEnabled(const PlayOption& playOption, Optional<bool> previewMovieVisible)
+		bool MovieEnabled(const PlayOption& playOption, Optional<bool> previewMovieVisible, Optional<bool> previewNativeMovieEnabled)
 		{
-			return playOption.movieEnabled && (!playOption.skinPreview || previewMovieVisible.value_or(SkinPreset::Current().previewMovieEnabled));
+			const bool movieEnabled = playOption.skinPreview ? previewNativeMovieEnabled.value_or(playOption.movieEnabled) : playOption.movieEnabled;
+			return movieEnabled && (!playOption.skinPreview || previewMovieVisible.value_or(SkinPreset::Current().previewMovieEnabled));
 		}
 
 		constexpr double kCameraVerticalFOV = 45_deg;
@@ -416,7 +417,7 @@ namespace MusicGame::Graphics
 		m_bgBillboardMesh.draw(m_bgDimmerTransform, ColorF{ 0.0, 1.0 - m_playOption.bgBrightness });
 	}
 
-	GraphicsMain::GraphicsMain(const kson::ChartData& chartData, const kson::TimingCache& timingCache, const std::array<HashSet<kson::Pulse>, kNumSRandomLanesSZ>& fxChipKeySoundPulses, FilePathView parentPath, const PlayOption& playOption, Optional<double> previewLayerFrameOriginTimeSec, Optional<bool> previewMovieVisible)
+	GraphicsMain::GraphicsMain(const kson::ChartData& chartData, const kson::TimingCache& timingCache, const std::array<HashSet<kson::Pulse>, kNumSRandomLanesSZ>& fxChipKeySoundPulses, FilePathView parentPath, const PlayOption& playOption, Optional<double> previewLayerFrameOriginTimeSec, Optional<bool> previewMovieVisible, Optional<bool> previewNativeMovieEnabled)
 		: m_camera(GameRender::VerticalEnabled()
 			? Vertical::MakeCamera(GameRender::Size(), Vertical::ModConfig::Load().layout)
 			: BasicCamera3D{ GameRender::Size(), kCameraVerticalFOV, kCameraPosition, kCameraLookAt })
@@ -448,8 +449,8 @@ namespace MusicGame::Graphics
 		, m_hudCanvas(LoadHUDCanvas())
 		, m_gaugePanel(ToGaugeCalcType(playOption.gaugeType, playOption.gameMode))
 		, m_laserApproachIndicator(chartData)
-		, m_moviePanel(MovieFilePath(chartData, parentPath), chartData.bg.legacy.movie.offset / 1000.0 / playOption.nonZeroPlaybackSpeed(), playOption.playbackSpeed, chartData.bg.legacy.movie.loop, MovieEnabled(playOption, previewMovieVisible) && chartData.bg.legacy.movie.placement == kson::KshMoviePlacement::kPanel)
-		, m_fullScreenMovie(MovieFilePath(chartData, parentPath), chartData.bg.legacy.movie.offset / 1000.0 / playOption.nonZeroPlaybackSpeed(), playOption.nonZeroPlaybackSpeed(), chartData.bg.legacy.movie.loop, MovieEnabled(playOption, previewMovieVisible) && playOption.showBG && chartData.bg.legacy.movie.placement != kson::KshMoviePlacement::kPanel)
+		, m_moviePanel(MovieFilePath(chartData, parentPath), chartData.bg.legacy.movie.offset / 1000.0 / playOption.nonZeroPlaybackSpeed(), playOption.playbackSpeed, chartData.bg.legacy.movie.loop, MovieEnabled(playOption, previewMovieVisible, previewNativeMovieEnabled) && chartData.bg.legacy.movie.placement == kson::KshMoviePlacement::kPanel)
+		, m_fullScreenMovie(MovieFilePath(chartData, parentPath), chartData.bg.legacy.movie.offset / 1000.0 / playOption.nonZeroPlaybackSpeed(), playOption.nonZeroPlaybackSpeed(), chartData.bg.legacy.movie.loop, MovieEnabled(playOption, previewMovieVisible, previewNativeMovieEnabled) && playOption.showBG && chartData.bg.legacy.movie.placement != kson::KshMoviePlacement::kPanel)
 		, m_fullScreenMovieTransform(MovieUtils::FullScreenTransform(m_camera, chartData.bg.legacy.movie, m_fullScreenMovie.size(), kLayerBillboardPosition))
 		, m_laneAlignedMovie(m_vertical && SkinPreset::Current().movieLayout == SkinPreset::MovieLayout::LaneReference)
 		, m_laneMovieTransform(m_laneAlignedMovie ? MovieUtils::LaneReferenceMovieTransform(m_camera, chartData.bg.legacy.movie, m_fullScreenMovie.size(), kLayerBillboardPosition) : MovieUtils::LaneMovieTransform{})
