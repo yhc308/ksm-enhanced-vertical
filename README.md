@@ -1,14 +1,17 @@
-> **このブランチは KSM 2.3.0 向けの移行・検証版です。** [対応内容と検証範囲](docs/MIGRATION_2.3.0.md)を参照してください。既存の 2.2.0 / 2.1.0 版は変更していません。このブランチに残るインストーラーは 2.2.0 専用であり、2.3.0 の配布には使用できません。
+> **0.5.6-Beta6 は KSM 2.3.0 向けのベータ版です。** [ダウンロード](https://github.com/yhc308/ksm-enhanced-vertical-mod/releases/tag/v0.5.6-Beta6) · [対応内容と検証範囲](docs/MIGRATION_2.3.0.md)
+> 以前の KSM 2.2.0 / 2.1.0 向けソースとリリースも引き続き利用できます。
 
 # KSM Enhanced Vertical Mod (Windows x64 専用)
 
-[2.3.0 移行・検証内容](docs/MIGRATION_2.3.0.md) · [前回の2.2.0移行](docs/MIGRATION_2.2.0.md)
+[2.3.0 対応・検証内容](docs/MIGRATION_2.3.0.md) · [バージョン別の維持方針](docs/UPSTREAM_UPDATE_POLICY.md)
 **K-Shoot Maniaを縦画面でも楽しめるように拡張する非公式Modです。**
 縦画面プレイ、スキンプリセット、画面のカスタマイズ、EXスコア、HARD+APS、判定タイミング設定、一部のASIO機能を提供します。
 
-[独立Modリポジトリ](https://github.com/yhc308/ksm-enhanced-vertical-mod) · [2.2.0版ダウンロード](https://github.com/yhc308/ksm-enhanced-vertical-mod/releases/tag/v0.5.5-Beta5) · [従来の2.1.0版](https://github.com/yhc308/ksm-enhanced-vertical-mod/releases/tag/v0.5.4-beta4) · [開発ガイド](REVIEW.md) · [原作のビルド・貢献案内](docs/UPSTREAM_README.md)
+[独立Modリポジトリ](https://github.com/yhc308/ksm-enhanced-vertical-mod) · [ダウンロード](https://github.com/yhc308/ksm-enhanced-vertical-mod/releases/tag/v0.5.6-Beta6) · [開発ガイド](REVIEW.md) · [原作のビルド・貢献案内](docs/UPSTREAM_README.md)
 
-このフォークは、原作のGit履歴を保持したModの全体ソースを提供します。インストーラーの配布と利用者向けの案内は、[独立Modリポジトリ](https://github.com/yhc308/ksm-enhanced-vertical-mod)をご覧ください。既定の `enhanced-vertical` ブランチに最新の2.2.0版を統合しています。旧2.1.0版とその履歴は `legacy/ksm-2.1.0` および既存のリリースタグに保持しています。
+旧バージョン: [KSM 2.2.0 向け 0.5.5-Beta5](https://github.com/yhc308/ksm-enhanced-vertical-mod/releases/tag/v0.5.5-Beta5) · [KSM 2.1.0 向け 0.5.4-beta4](https://github.com/yhc308/ksm-enhanced-vertical-mod/releases/tag/v0.5.4-beta4)
+
+このフォークは、原作のGit履歴を保持したModの全体ソースを提供します。インストーラーの配布と利用者向けの案内は、[独立Modリポジトリ](https://github.com/yhc308/ksm-enhanced-vertical-mod)をご覧ください。既定の `enhanced-vertical` ブランチでは KSM 2.3.0 向けのソースを提供します。旧版とその履歴は `legacy/ksm-2.2.0`、`legacy/ksm-2.1.0` および既存のリリースタグに保持します。
 
 ## 主な機能
 
@@ -31,6 +34,8 @@ P-CRITICAL判定、EXスコア、リザルト表示、追加記録の保存に�
 
 標準画像は `imgs/`、ユーザースキンは `skins/<skin name>/` から読み込みます。Viewport Customでスキンを選び、プレビューで確認できます。
 スキンに不足している画像は `imgs/` の標準画像で補えるため、すべての画像を置き換える必要はありません。
+
+ノーツ・レーザー・直角レーザーの太さ、キービームの長さと不透明度も調整できます。KSM 2.3.0 の動画背景に対応し、縦画面ではレーン基準と画面全体の表示を選択できます。動画の不透明度とプレビュー表示も調整できます。
 
 ### ◆ HARD+APSゲージ
 
